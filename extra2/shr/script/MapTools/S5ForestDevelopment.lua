@@ -116,13 +116,14 @@ function S5ForestDevelopment.Tick(player,state,now)
   army.generatorID=nil;state.GeneratorMigrated=true
  end
  local reinforced=S5ForestReinforcements~=nil
+ local front=state.MapArmyOrders and S5ForestFront
  if reinforced then
   army.strength=now>=720 and 28 or (now>=360 and 20 or (now>=180 and 14 or 10))
  end
  if now>=(state.NextPurchase or 0)then
-  state.NextPurchase=now+(reinforced and 6 or 10)
+  state.NextPurchase=now+(front and 5 or (reinforced and 6 or 10))
   local cats={UpgradeCategories.LeaderSword,UpgradeCategories.LeaderPoleArm,UpgradeCategories.LeaderBow}
-  if reinforced then S5ForestDevelopment.ConnectPaidLeaders(player,army,cats) end
+  if reinforced and not front then S5ForestDevelopment.ConnectPaidLeaders(player,army,cats) end
   local troops=AI.Army_GetNumberOfTroops(player,army.id)
   if state.FieldArmyInitialized then troops=troops+AI.Army_GetNumberOfTroops(player,army.fieldID) end
   local garrison=army.id
@@ -133,11 +134,16 @@ function S5ForestDevelopment.Tick(player,state,now)
     if not (state.FieldRoster and state.FieldRoster[id])
         and not (state.RearmDefense and state.RearmDefense[id]) then troops=troops+1 end
    end
-   quota=S5ForestPolicy.AttackBatch
-   if AI.Army_GetNumberOfTroops(player,army.id)>=8 then garrison=army.reserveID end
+   if front then
+    quota=front.HomeQuota(state,now)
+    garrison=front.PurchaseArmy(player)
+   else
+    quota=S5ForestPolicy.AttackBatch
+    if AI.Army_GetNumberOfTroops(player,army.id)>=8 then garrison=army.reserveID end
+   end
   end
   local buy=army.reserveID and S5ForestPolicy.BuyRegularLeader or AI.Army_BuyLeader
-  if troops<quota then
+  if garrison and troops<quota then
    state.PurchaseIndex=math.mod((state.PurchaseIndex or 0),3)+1
    local category=cats[state.PurchaseIndex]
    local reserve=S5ForestPolicy and S5ForestPolicy.HasWoodReserve and S5ForestPolicy.HasWoodReserve(player)

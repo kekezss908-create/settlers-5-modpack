@@ -271,17 +271,21 @@ Script.Load("Data\\Script\\MapTools\\S5ForestDevelopment.lua")
 
 Script.Load("Data\\Script\\S5RepeatRecruitment.lua")
 Script.Load("Data\\Script\\S5ConstructionQueue.lua")
+Script.Load("Data\\Script\\S5TroopFamilies.lua")
+Script.Load("Data\\Script\\S5Tactics.lua")
 if S5RepeatRecruitmentUI then
     S5RepeatPreviousDefaults=GameCallback_LocalSetDefaultValues
     function GameCallback_LocalSetDefaultValues()
         S5RepeatPreviousDefaults()
         S5RepeatRecruitmentUI.Reset()
         if S5ConstructionQueueRuntime then S5ConstructionQueueRuntime.Reset() end
+        S5Tactics.Ensure()
     end
     S5RepeatPreviousRecreate=GameCallback_LocalRecreateGameLogic
     function GameCallback_LocalRecreateGameLogic()
         S5RepeatPreviousRecreate()
         S5RepeatRecruitmentUI.Reset()
         if S5ConstructionQueueRuntime then S5ConstructionQueueRuntime.Reset() end
+        S5Tactics.Ensure()
     end
 end

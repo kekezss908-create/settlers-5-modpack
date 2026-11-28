@@ -86,13 +86,17 @@ function game.Identity(id)
     if kind and kind~=0 then return Logic.EntityGetPlayer(id),kind end
 end
 
-local function affordableQuantity(player,cost,limit)
+local function affordableQuantity(player,cost,limit,available)
     for _,name in ipairs(resources) do
         local id,raw=ResourceType[name],ResourceType[name.."Raw"]
         local needed=id and cost[id] or 0
         if needed>0 then
-            local total=Logic.GetPlayersGlobalResource(player,id)
-            if raw then total=total+Logic.GetPlayersGlobalResource(player,raw) end
+            local total=available and available[id]
+            if total==nil then
+                total=Logic.GetPlayersGlobalResource(player,id)
+                if raw then total=total+Logic.GetPlayersGlobalResource(player,raw) end
+                if available then available[id]=total end
+            end
             limit=math.min(limit,math.floor(total/needed))
         end
     end
@@ -102,68 +106,57 @@ end
 
 function game.CanOrder(id,key)
     local cmd=game.Commands[key]
-    if not cmd then return false end
+    if not cmd or key=="soldier" then return false end
     local owner,typ=game.Identity(id)
     if not owner or owner~=GUI.GetPlayerID() then return false end
     local free=Logic.GetPlayerAttractionLimit(owner)-Logic.GetPlayerAttractionUsage(owner)
     if free<=0 or Logic.GetAverageMotivation(owner)<Logic.GetLogicPropertiesMotivationThresholdVCLock() then return false end
 
     local quantity,costs=1,{}
-    if key=="soldier" then
-        if Logic.IsLeader(id)~=1 or Logic.IsEntityInCategory(id,EntityCategories.Cannon)==1 or
-            Logic.LeaderGetNumberOfSoldiers(id)>=Logic.LeaderGetMaxNumberOfSoldiers(id) then return false end
-        local barracks=Logic.LeaderGetNearbyBarracks(id)
-        if barracks==0 or Logic.IsConstructionComplete(barracks)~=1 then return false end
-        local category=Logic.LeaderGetSoldierUpgradeCategory(id)
-        if not category or category==0 then return false end
+    if Logic.IsConstructionComplete(id)~=1 or InterfaceTool_IsBuildingDoingSomething(id)==true then return false end
+    local category=UpgradeCategories[cmd.Category]
+    if not category then return false end
+    local tech,unit
+    if key=="paladin" then
+        local recruit=S5PaladinRecruit
+        if not recruit or not recruit.enabled or not recruit.IsBarracks(id) then return false end
+        tech=recruit.militaryTech[recruit.Rank()]
+    else
+        if Logic.GetUpgradeCategoryByBuildingType(typ)~=UpgradeCategories[cmd.Building] or
+            (cmd.Advanced and typ~=Entities.PB_Foundry2) then return false end
+        local techName=cmd.Tech
+        if cmd.Cannon then
+            unit=Entities[cmd.Cannon]
+        else
+            unit=Logic.GetSettlerTypeByUpgradeCategory(category,owner)
+            for name,override in pairs(rankTech) do
+                if Entities[name]==unit then techName=override; break end
+            end
+        end
+        tech=Technologies[techName]
+    end
+    if not tech then return false end
+    local techState=Logic.GetTechnologyState(owner,tech)
+    if techState~=2 and techState~=4 then return false end
+    if not cmd.Cannon and Logic.GetLeaderTrainingAtBuilding(id)~=0 then return false end
+    if cmd.Cannon then
         Logic.FillSoldierCostsTable(owner,category,costs)
     else
-        if Logic.IsConstructionComplete(id)~=1 or InterfaceTool_IsBuildingDoingSomething(id)==true then return false end
-        local category=UpgradeCategories[cmd.Category]
-        if not category then return false end
-        local tech,unit
-        if key=="paladin" then
-            local recruit=S5PaladinRecruit
-            if not recruit or not recruit.enabled or not recruit.IsBarracks(id) then return false end
-            tech=recruit.militaryTech[recruit.Rank()]
-        else
-            if Logic.GetUpgradeCategoryByBuildingType(typ)~=UpgradeCategories[cmd.Building] or
-                (cmd.Advanced and typ~=Entities.PB_Foundry2) then return false end
-            local techName=cmd.Tech
-            if cmd.Cannon then
-                unit=Entities[cmd.Cannon]
-            else
-                unit=Logic.GetSettlerTypeByUpgradeCategory(category,owner)
-                for name,override in pairs(rankTech) do
-                    if Entities[name]==unit then techName=override; break end
-                end
-            end
-            tech=Technologies[techName]
-        end
-        if not tech then return false end
-        local techState=Logic.GetTechnologyState(owner,tech)
-        if techState~=2 and techState~=4 then return false end
-        if not cmd.Cannon and Logic.GetLeaderTrainingAtBuilding(id)~=0 then return false end
-        if cmd.Cannon then
-            Logic.FillSoldierCostsTable(owner,category,costs)
-        else
-            unit=unit or Logic.GetSettlerTypeByUpgradeCategory(category,owner)
-            if not unit or unit==0 then return false end
-            local population=Logic.GetAttractionLimitValueByEntityType(unit)
-            if type(population)~="number" then return false end
-            quantity=3
-            if population>0 then quantity=math.min(quantity,math.floor(free/population)) end
-            Logic.FillLeaderCostsTable(owner,category,costs)
-        end
+        unit=unit or Logic.GetSettlerTypeByUpgradeCategory(category,owner)
+        if not unit or unit==0 then return false end
+        local population=Logic.GetAttractionLimitValueByEntityType(unit)
+        if type(population)~="number" then return false end
+        quantity=3
+        if population>0 then quantity=math.min(quantity,math.floor(free/population)) end
+        Logic.FillLeaderCostsTable(owner,category,costs)
     end
     return affordableQuantity(owner,costs,quantity)
 end
 
 function game.Order(id,key,quantity)
     local cmd=game.Commands[key]
-    if key=="soldier" then
-        GUI.BuySoldier(id)
-    elseif cmd.Cannon then
+    if not cmd or key=="soldier" then return end
+    if cmd.Cannon then
         GUI.BuyCannon(id,Entities[cmd.Cannon])
     else
         for n=1,quantity do
@@ -172,33 +165,140 @@ function game.Order(id,key,quantity)
     end
 end
 
+S5SoldierAutoRefill = {}
+local autoRefill = S5SoldierAutoRefill
+local activeFamilies, pendingSoldiers = {}, {}
+
+local function liveOwned(player, id)
+    local owner, kind = game.Identity(id)
+    if owner == player and Logic.GetEntityHealth(id) > 0 then return kind end
+end
+
+local function refillDefinition(family)
+    if not S5TroopFamilies or family == "cannon" then return end
+    local definition = S5TroopFamilies.Definitions[family]
+    if definition and definition.Buildings and table.getn(definition.Buildings) > 0 then return definition end
+end
+
+function autoRefill.Family(player, id)
+    if type(player) ~= "number" or player < 1 or player > 8 or not S5TroopFamilies then return end
+    local kind = liveOwned(player, id)
+    if not kind or not S5TroopFamilies.IsSquad(id) then return end
+    local family = S5TroopFamilies.Get(id)
+    if not refillDefinition(family) then return end
+    local capacity = Logic.LeaderGetMaxNumberOfSoldiers(id)
+    if type(capacity) == "number" and capacity >= 2 and capacity <= 100 and capacity == math.floor(capacity) then
+        return family, kind, capacity
+    end
+end
+
+function autoRefill.Active(player, family)
+    return activeFamilies[player] ~= nil and activeFamilies[player][family] == true
+end
+
+function autoRefill.Toggle(player, id)
+    if player ~= GUI.GetPlayerID() then return false end
+    local family = autoRefill.Family(player, id)
+    if not family then return false end
+    local enabled = activeFamilies[player] or {}
+    activeFamilies[player] = enabled
+    if enabled[family] then
+        enabled[family] = nil
+        return false
+    end
+    enabled[family] = true
+    return true
+end
+
+local function readyBuilding(player, leader, definition)
+    local id = Logic.LeaderGetNearbyBarracks(leader)
+    local kind = liveOwned(player, id)
+    if not kind or Logic.IsConstructionComplete(id) ~= 1 then return false end
+    for _, name in ipairs(definition.Buildings) do
+        if Entities[name] == kind then
+            return Logic.GetLeaderTrainingAtBuilding(id) == 0 and not InterfaceTool_IsBuildingDoingSomething(id)
+        end
+    end
+    return false
+end
+
+local function reserveBudget(player, leader, budget)
+    local category = Logic.LeaderGetSoldierUpgradeCategory(leader)
+    if type(category) ~= "number" or category <= 0 then return false end
+    local soldier = Logic.GetSettlerTypeByUpgradeCategory(category, player)
+    if type(soldier) ~= "number" or soldier <= 0 then return false end
+    local population = Logic.GetAttractionLimitValueByEntityType(soldier)
+    if type(population) ~= "number" or population < 0 or budget.Places < population then return false end
+    local costs = {}
+    Logic.FillSoldierCostsTable(player, category, costs)
+    if not affordableQuantity(player, costs, 1, budget.Resources) then return false end
+    for resource, available in pairs(budget.Resources) do
+        local cost = costs[resource]
+        if cost and cost > 0 then budget.Resources[resource] = available - cost end
+    end
+    budget.Places = budget.Places - population
+    return true
+end
+
+local function processLeader(player, id, enabled, now, budget)
+    local family, kind, capacity = autoRefill.Family(player, id)
+    if not family or not enabled[family] then return end
+    local count = Logic.LeaderGetNumberOfSoldiers(id)
+    if type(count) ~= "number" or count < 0 or count ~= math.floor(count) then return end
+    local pending = pendingSoldiers[id]
+    if pending then
+        if pending.Kind == kind and pending.Owner == player and count <= pending.Count and now < pending.RetryAt then return end
+        pendingSoldiers[id] = nil
+    end
+    if count >= capacity then return end
+
+    local task = Logic.GetCurrentTaskList(id)
+    if type(task) ~= "string" or string.find(task, "^TL_TRAIN") or string.find(task, "^TL_LEAVE_") then return end
+    local veteran = S5Veterans and S5Veterans.PaladinFills and S5Veterans.PaladinFills[id]
+    if veteran and veteran.Player == player and veteran.Type == kind and
+        (not veteran.Deadline or now <= veteran.Deadline) then return end
+    if not readyBuilding(player, id, refillDefinition(family)) or not reserveBudget(player, id, budget) then return end
+
+    -- Allow one in-flight order per squad, and recover from a rejected native purchase.
+    pendingSoldiers[id] = {Kind=kind, Owner=player, Count=count, RetryAt=now+5}
+    GUI.BuySoldier(id)
+end
+
+function autoRefill.Tick(player)
+    if type(player) ~= "number" or player < 1 or player > 8 or player ~= GUI.GetPlayerID() then return end
+    local now = Logic.GetTime()
+    for id, pending in pairs(pendingSoldiers) do
+        if pending.Owner == player and liveOwned(player, id) ~= pending.Kind then pendingSoldiers[id] = nil end
+    end
+    local enabled = activeFamilies[player]
+    if not enabled or not next(enabled) or Logic.GetAverageMotivation(player) <
+        Logic.GetLogicPropertiesMotivationThresholdVCLock() then return end
+    local places = Logic.GetPlayerAttractionLimit(player) - Logic.GetPlayerAttractionUsage(player)
+    if places <= 0 then return end
+
+    local budget = {Places=places, Resources={}}
+    local id, seen = 0, {}
+    for n=1,Logic.GetNumberOfLeader(player) do
+        id = Logic.GetNextLeader(player, id)
+        if not id or id <= 0 or seen[id] or budget.Places <= 0 then break end
+        seen[id] = true
+        processLeader(player, id, enabled, now, budget)
+    end
+end
+
+function autoRefill.Reset()
+    activeFamilies, pendingSoldiers = {}, {}
+end
+
 S5RepeatRecruitmentUI = {Buttons={}, ByID={}}
 local ui = S5RepeatRecruitmentUI
 local repeatHire = S5RepeatRecruitment
 local game = S5RepeatRecruitmentGame
 local arrowPath = "data\\graphics\\textures\\GUI\\S5RepeatHire"
 
-local function rows(key)
-    if key~="multi" then
-        local id=GUI.GetSelectedEntity()
-        if game.Identity(id)==GUI.GetPlayerID() then return {id} end
-        return {}
-    end
-    local result={}
-    for _,id in ipairs({GUI.GetSelectedEntities()}) do
-        if game.Identity(id)==GUI.GetPlayerID() and Logic.IsLeader(id)==1 and
-            Logic.IsEntityInCategory(id,EntityCategories.Cannon)~=1 and
-            Logic.LeaderGetMaxNumberOfSoldiers(id)>1 then table.insert(result,id) end
-    end
-    return result
-end
-
-local function isActive(ids,key)
-    if table.getn(ids)==0 then return false end
-    for _,id in ipairs(ids) do
-        if not repeatHire.Active(id,key) then return false end
-    end
-    return true
+local function selectedOwned(player)
+    local id=GUI.GetSelectedEntity()
+    if game.Identity(id)==player then return id end
 end
 
 function ui.Initialize()
@@ -206,10 +306,9 @@ function ui.Initialize()
     local names={}
     for key in pairs(game.Commands) do table.insert(names,key) end
     table.sort(names)
-    table.insert(names,"multi")
     local ids,buttons,byID={},{},{}
     for _,key in ipairs(names) do
-        local name=key=="multi" and "MultiSelectionRefillAllButton" or game.Commands[key].Widget
+        local name=game.Commands[key].Widget
         local id,overlay=XGUIEng.GetWidgetID(name),XGUIEng.GetWidgetID("S5Repeat_"..name)
         if id and id>0 and overlay and overlay>0 then
             local row={Key=key, ID=id, Overlay=overlay}
@@ -227,13 +326,13 @@ end
 function ui.Handle(id)
     local button=ui.ByID[id]
     if not button or XGUIEng.IsWidgetShown(button.ID)~=1 then return end
-    local ids=rows(button.Key)
-    local key=button.Key=="multi" and "soldier" or button.Key
-    local enable=not isActive(ids,key)
-    for _,entity in ipairs(ids) do
-        if repeatHire.Active(entity,key)~=enable then
-            repeatHire.Toggle(game,GUI.GetPlayerID(),entity,key)
-        end
+    local player=GUI.GetPlayerID()
+    local entity=selectedOwned(player)
+    if not entity then return end
+    if button.Key=="soldier" then
+        autoRefill.Toggle(player,entity)
+    else
+        repeatHire.Toggle(game,player,entity,button.Key)
     end
 end
 
@@ -254,7 +353,9 @@ function ui.Update()
     local now=math.floor(Logic.GetTime())
     if now~=ui.LastTick then
         ui.LastTick=now
-        repeatHire.Tick(game,GUI.GetPlayerID())
+        local player=GUI.GetPlayerID()
+        autoRefill.Tick(player)
+        repeatHire.Tick(game,player)
     end
 
     local frame=ui.AnimationFrame()
@@ -268,9 +369,13 @@ end
 function ui.Refresh(button,frame)
     local active=false
     if XGUIEng.IsWidgetShown(button.ID)==1 then
-        local key=button.Key=="multi" and "soldier" or button.Key
-        if key~="paladin" or (S5Bastion and S5Bastion.Selected()) then
-            active=isActive(rows(button.Key),key)
+        local key,player=button.Key,GUI.GetPlayerID()
+        local entity=selectedOwned(player)
+        if entity and key=="soldier" then
+            local family=autoRefill.Family(player,entity)
+            active=family~=nil and autoRefill.Active(player,family)
+        elseif entity and (key~="paladin" or (S5Bastion and S5Bastion.Selected())) then
+            active=repeatHire.Active(entity,key)
         end
     end
     if active~=button.Active then
@@ -290,6 +395,7 @@ end
 
 function ui.Reset()
     repeatHire.Requests={}
+    autoRefill.Reset()
     ui.Initialized=nil
     ui.LastTick=nil
     if S5NativeRepeatSetWidgets then S5NativeRepeatSetWidgets() end

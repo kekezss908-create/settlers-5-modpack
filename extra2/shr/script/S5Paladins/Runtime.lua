@@ -663,7 +663,6 @@ function S5PaladinGlobal.MakeHook(entry,kind)
                 end
             end
             S5PaladinPanel.PortraitUpdate()
-            S5PaladinRefillAll.UpdateVisibility()
         end
     elseif kind=="find" then
         return function() entry.base();S5PaladinPanel.TopUpdate() end

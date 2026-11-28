@@ -67,7 +67,7 @@ function GameCallback_OnGameStart()
 		Logic.PlayerSetGameStateToPlaying( PlayerID )
 	end
 
-	-- Players 3 and 4 are allied built-in opponents; humans use seats 1, 2, 5 and 6.
+	-- Players use seats 1 and 2. Allied map opponents use seats 3 through 6.
 	Script.Load("Data\\Script\\MapTools\\S5MartialWorld.lua")
 	Script.Load("Data\\Script\\MapTools\\S5ForestDevelopment.lua")
 	S5ForestAI_Initialize()
@@ -95,6 +95,7 @@ function GameCallback_OnGameStart()
 	end
 	
 	S5ForestEnsureSouls()
+	if S5Tactics then S5Tactics.Ensure() end
 	LocalMusic.UseSet = HIGHLANDMUSIC
 		
 end
@@ -230,12 +231,15 @@ function S5GoldPlayTrace_Tick()
         "law="..Logic.GetTechnologyState(player,Technologies.T_S5MartialLaw),
         "wave="..(wave.Cycle or 0), "deadline="..math.floor(wave.Deadline or 0)
     }
-    for bot=3,4 do
+    for _,bot in ipairs(S5ForestAI.Seats) do
         local state=S5ForestAI.players[bot]
         if state and state.army then
             local army,order=state.army,state.ArmyOrder or {}
-            local reserve=AI.Army_GetNumberOfTroops(bot,army.id)
-            local sent=state.FieldArmyInitialized and AI.Army_GetNumberOfTroops(bot,army.fieldID) or 0
+            local reserve=0
+            for _,id in ipairs(army.HomeArmies or {army.id}) do
+                reserve=reserve+AI.Army_GetNumberOfTroops(bot,id)
+            end
+            local sent=state.FieldCount or 0
             local waveBot=wave.Bots[bot]
             table.insert(parts,"bot"..bot.."="..(order.Mode or "init")..":"..reserve..":"..sent
                 ..":"..tag(order.ID)..":"..(state.DefendTown or 0)..":"..(waveBot and waveBot.LastRelease or 0))
@@ -291,6 +295,7 @@ function S5GoldPlayTrace.OnLoad()
     S5GlobalProductionInstall()
     S5ForestCannonCancellationInstall()
     S5ForestEnsureSouls()
+    if S5Tactics then S5Tactics.Ensure() end
     trace.Install("load")
 end
 

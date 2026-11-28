@@ -1,10 +1,9 @@
 if S5ForestDevelopment then Script.Load("Data\\Script\\MapTools\\S5ForestDevelopment.lua") end
 if S5FormationOrders==nil then Script.Load("Data\\Script\\MapTools\\S5FormationOrders.lua") end
--- Two synchronized Forest Dwellers opponents, fixed to seats 3 and 4.
-S5ForestAI = S5ForestAI or { players = {
-    [3] = { army = nil, nextArmyThink = 0, firstRaidStarted = false, strengthStep = 0, upgradeStep = 0 },
-    [4] = { army = nil, nextArmyThink = 0, firstRaidStarted = false, strengthStep = 0, upgradeStep = 0 }
-} }
+-- Human seats are 1 and 2; the map controls four allied opponents.
+S5ForestAI = S5ForestAI or {players={}}
+S5ForestAI.Seats = {3,4,5,6}
+IncludeLocals("S5ForestFront")
 
 S5ForestAI.FirstAttackAt = 15 * 60
 
@@ -59,7 +58,7 @@ function S5ForestAI_HumanAttached(player)
     return XNetwork.Manager_IsGameRunning()==1 and XNetwork.GameInformation_IsHumanPlayerAttachedToPlayerID(player)==1
 end
 function S5ForestAI_RemoveUnusedSlot(player)
-    if (player==3 or player==4) and not S5ForestReinforcements.Human(player) then return end
+    if player>=3 and player<=6 and not S5ForestReinforcements.Human(player) then return end
     return S5ForestAI.SavedRemoveUnusedSlot(player)
 end
 function S5ForestAI_SetUpGameLogic()
@@ -75,7 +74,7 @@ function S5ForestAI_SetUpGameLogic()
     S5ForestAI.SavedRemoveUnusedSlot=nil
 end
 function S5ForestAI_Initialize()
-    for _,player in ipairs({3,4}) do
+    for _,player in ipairs(S5ForestAI.Seats) do
         S5ForestAI.players[player]=nil
         if not S5ForestReinforcements.Human(player) then
             S5ForestAI.players[player]={nextArmyThink=0}
@@ -83,10 +82,15 @@ function S5ForestAI_Initialize()
             if S5ForestAI.players[player].army==nil then S5ForestAI.players[player]=nil end
         end
     end
-    if S5ForestAI.players[3]~=nil and S5ForestAI.players[4]~=nil then
-        Logic.SetDiplomacyState(3,4,Diplomacy.Friendly)
-        Logic.SetShareExplorationWithPlayerFlag(3,4,1)
-        Logic.SetShareExplorationWithPlayerFlag(4,3,1)
+    for _,bot in ipairs(S5ForestAI.Seats) do
+        if S5ForestAI.players[bot] then
+            for _,ally in ipairs(S5ForestAI.Seats) do
+                if ally~=bot and S5ForestAI.players[ally] then
+                    Logic.SetDiplomacyState(bot,ally,Diplomacy.Friendly)
+                    Logic.SetShareExplorationWithPlayerFlag(bot,ally,1)
+                end
+            end
+        end
     end
     for bot=1,6 do
         if S5ForestAI.players[bot]~=nil then
@@ -113,13 +117,13 @@ function S5ForestAI_Tick()
     local now=Logic.GetTime()
     S5ForestPolicy.Outcome(now)
     local towns={}
-    for player=3,4 do
+    for _,player in ipairs(S5ForestAI.Seats) do
         if S5MartialWorld.IsBot(player) then
             local hq=S5MartialWorld.HQ(player)
             towns[player]={HQ=hq,Threat=hq and S5ForestPolicy.Threat(player,hq)}
         end
     end
-    for player=3,4 do
+    for _,player in ipairs(S5ForestAI.Seats) do
         local state=S5ForestAI.players[player]
         local town=towns[player]
         if town then
@@ -248,7 +252,7 @@ function S5ForestReinforcements.Spawn(bot,state,hq)
     state.Serial=state.Serial+1
     local name="S5ForestWave_"..bot.."_"..state.Serial
     Logic.SetEntityName(id,name)
-    local row={ID=id,Type=kind,Name=name,Pending=true}
+    local row={ID=id,Type=kind,Name=name,Pending=true,GateSlot=state.Serial}
     local valid
     if count==0 then
         valid=Logic.GetSector(id)==sector
@@ -307,17 +311,19 @@ function S5ForestReinforcements.Command(bot,state,target,allowRelease)
         state.LastRelease=math.max(state.LastRelease or 0,row.ReadyCycle)
         row.ReadyCycle=nil
     end
-    if botState and botState.DefendUntil and now<botState.DefendUntil then
-        if releases or state.Defending~=botState.DefendTown or now>=(state.NextDefendOrder or 0) then
+    local defense=botState and botState.DefendUntil and now<botState.DefendUntil and botState
+        or (botState and botState.AlliedDefense)
+    if defense and S5ForestReinforcements.Hostile(bot,Logic.EntityGetPlayer(defense.DefendTargetID)) then
+        if releases or state.Defending~=defense.DefendTown or now>=(state.NextDefendOrder or 0) then
             local ready={}
             for _,row in ipairs(state.Roster) do
                 if readyToRelease(row) then deploy(row) end
                 if not row.Pending then table.insert(ready,row.ID) end
             end
-            local x,y=botState.DefendX,botState.DefendY
+            local x,y=defense.DefendX,defense.DefendY
             local slots=S5FormationOrders.Plan(ready,x,y)
             for _,id in ipairs(ready) do S5FormationOrders.AttackMove(id,slots,x,y) end
-            state.Defending=botState.DefendTown
+            state.Defending=defense.DefendTown
             state.NextDefendOrder=now+8
         end
         return
@@ -337,7 +343,7 @@ function S5ForestReinforcements.Command(bot,state,target,allowRelease)
         if deployThis then deploy(row) end
         if not row.Pending and (changed or deployThis) then
             if target then S5FormationOrders.AttackMove(row.ID,slots,target.X,target.Y)
-            else Logic.GroupDefend(row.ID) end
+            else S5ForestFront.StageWave(bot,row.ID,row.ID) end
         end
     end
     state.TargetID=targetID
@@ -354,6 +360,10 @@ function S5ForestReinforcements.TickBot(bot,now,release)
         if S5ForestReinforcements.Owned(row,bot) then
             table.insert(roster,row)
             if row.Pending then
+                if row.GateSlot then
+                    S5ForestFront.StageWave(bot,row.ID,row.GateSlot)
+                    row.GateSlot=nil
+                end
                 -- Old saves held entire unnamed cohorts until the opening.
                 if state.ReleaseHeld and not row.ReadyCycle then row.ReadyCycle=math.max(1,cycle-1) end
                 if not row.ReadyCycle then pending=pending+1 end
@@ -366,14 +376,7 @@ function S5ForestReinforcements.TickBot(bot,now,release)
     local origin=hq or (roster[1] and roster[1].ID)
     local target=S5ForestReinforcements.Target(bot,origin)
     if hq and target then
-        local otherBot=7-bot
-        local multiplier=1
-        if S5ForestAI.players[otherBot] and Logic.PlayerGetGameState(otherBot)==3
-            and not S5ForestReinforcements.Human(otherBot) then
-            local departedHuman=XNetwork and XNetwork.Manager_IsGameRunning()==1
-                and XNetwork.GameInformation_IsHumanPlayerThatLeftAttachedToPlayerID(otherBot)==1
-            if not departedHuman then multiplier=3 end
-        end
+        local multiplier=S5ForestFront.LastBot(bot) and 3 or 1
         local limit=S5ForestReinforcements.Limit
         local size=multiplier*math.min(limit,12+4*(cycle-1))
         local elapsed=math.min(S5ForestReinforcements.Period,math.max(0,now-S5ForestReinforcements.State.Started))
@@ -414,7 +417,7 @@ function S5ForestReinforcements.Step(now)
     end
     if state.Started then state.Deadline=state.Started+S5ForestReinforcements.Period end
     local release=now>=state.Deadline
-    for bot=3,4 do
+    for _,bot in ipairs(S5ForestAI.Seats) do
         S5ForestReinforcements.TickBot(bot,now,release)
     end
     if release then
@@ -436,7 +439,7 @@ function S5ForestReinforcements.Present()
     local visible=deadline and S5ForestReinforcements.State.Researcher==player
         and Logic.PlayerGetGameState(player)==1
     if deadline and not visible then
-        for bot=3,4 do
+        for _,bot in ipairs(S5ForestAI.Seats) do
             if S5MartialWorld.IsBot(bot) and S5ForestReinforcements.Hostile(bot,player) then visible=true; break end
         end
     end
@@ -540,23 +543,29 @@ function S5ForestPolicy.InCell(player,x,y)
 end
 
 S5ForestPolicy.ThreatTypes={}
+S5ForestPolicy.CannonTypes={}
 for name,kind in pairs(Entities) do
     if type(name)=="string" and type(kind)=="number" and (string.find(name,"^PU_Leader") or string.find(name,"^CU_Leader")
         or string.find(name,"^PU_S5PaladinLeader%d+$") or string.find(name,"^PV_Cannon%d+$")) then
         table.insert(S5ForestPolicy.ThreatTypes,kind)
+        if string.find(name,"^PV_Cannon%d+$") then S5ForestPolicy.CannonTypes[kind]=true end
     end
 end
 table.sort(S5ForestPolicy.ThreatTypes)
 
 function S5ForestPolicy.Threat(player,home)
-    local tx,ty=Logic.GetEntityPosition(home)
-    local best,distance
+    local gate=S5ForestFront.Entrance(player)
+    local tx,ty=gate.X,gate.Y
+    local best,distance,cannon
     local function score(id,enemy,kind)
         if not S5MartialWorld.Alive(id,enemy,kind) then return end
         local x,y=Logic.GetEntityPosition(id)
-        if S5ForestPolicy.InCell(player,x,y) then
+        if S5ForestPolicy.InCell(player,x,y) or S5ForestFront.InApproach(player,x,y) then
             local d=(x-tx)^2+(y-ty)^2
-            if not distance or d<distance or (d==distance and id<best) then best,distance=id,d end
+            local isCannon=S5ForestPolicy.CannonTypes[kind] and 1 or 0
+            if not best or isCannon>cannon or (isCannon==cannon and (d<distance or (d==distance and id<best))) then
+                best,distance,cannon=id,d,isCannon
+            end
         end
     end
     for enemy=1,6 do
@@ -579,22 +588,29 @@ function S5ForestPolicy.Threat(player,home)
 end
 
 function S5ForestPolicy.Defense(player,state,now,towns)
-    local ally=7-player
-    local town=player
     local threat=towns[player].Threat
-    if not threat and towns[ally] and Logic.GetDiplomacyState(player,ally)==Diplomacy.Friendly then
-        local shared=towns[ally].Threat
-        if shared and S5ForestReinforcements.Hostile(player,Logic.EntityGetPlayer(shared)) then
-            town,threat=ally,shared
-        end
-    end
+    state.AlliedDefense=nil
     if threat then
         state.DefendUntil=now+18
-        state.DefendTown,state.DefendTargetID=town,threat
+        state.DefendTown,state.DefendTargetID=player,threat
         state.DefendX,state.DefendY=Logic.GetEntityPosition(threat)
-    elseif not state.DefendTown or not towns[state.DefendTown] or now>=state.DefendUntil then
-        state.DefendUntil,state.DefendTown,state.DefendTargetID=nil,nil,nil
-        state.DefendX,state.DefendY=nil,nil
+        return
+    end
+    state.DefendUntil,state.DefendTown,state.DefendTargetID=nil,nil,nil
+    state.DefendX,state.DefendY=nil,nil
+    local gate=S5ForestFront.Entrance(player)
+    local closest
+    for _,ally in ipairs(S5ForestAI.Seats) do
+        local shared=towns[ally] and towns[ally].Threat
+        if shared and Logic.GetDiplomacyState(player,ally)==Diplomacy.Friendly
+            and S5ForestReinforcements.Hostile(player,Logic.EntityGetPlayer(shared)) then
+            local x,y=Logic.GetEntityPosition(shared)
+            local distance=(x-gate.X)^2+(y-gate.Y)^2
+            if not closest or distance<closest then
+                closest=distance
+                state.AlliedDefense={DefendTown=ally,DefendTargetID=shared,DefendX=x,DefendY=y}
+            end
+        end
     end
 end
 
@@ -620,8 +636,6 @@ function S5ForestPolicy.PaidLeaders(player,army)
     end
     return result
 end
-
-S5ForestPolicy.AttackBatch=10
 
 S5ForestPolicy.RearmCapacity={
     [Entities.PU_LeaderSword1]=4,
@@ -682,9 +696,9 @@ function S5ForestPolicy.RearmTrainingDistance(player,id)
     return best
 end
 
-function S5ForestPolicy.RearmCosts(player,full,partial)
+function S5ForestPolicy.RearmCosts(player,full,partial,quota)
     local needs,whole={},{}
-    local fill=math.min(S5ForestPolicy.AttackBatch-full,table.getn(partial))
+    local fill=math.min(quota-full,table.getn(partial))
     for index=1,fill do
         local row=partial[index]
         local costs={}
@@ -694,7 +708,7 @@ function S5ForestPolicy.RearmCosts(player,full,partial)
             needs[key]=(needs[key] or 0)+(costs[key] or 0)*row.Missing
         end
     end
-    local missing=S5ForestPolicy.AttackBatch-full-fill
+    local missing=quota-full-fill
     if missing==0 then return needs end
 
     -- The stock AI rotates infantry types. Budget a complete squad at the most
@@ -743,7 +757,8 @@ function S5ForestPolicy.SpawnRearmSquad(player,state,home)
 end
 
 function S5ForestPolicy.RearmTick(player,state,now,home)
-    if (player~=3 and player~=4) or not S5MartialWorld.IsBot(player) then return end
+    if not S5MartialWorld.IsBot(player) then return end
+    local quota=S5ForestFront.HomeQuota(state,now)
     local interval=S5ForestPolicy.RearmInterval
     local start=S5ForestAI.FirstAttackAt
     local due=now>=(state.NextRearmAt or start+interval)
@@ -759,7 +774,7 @@ function S5ForestPolicy.RearmTick(player,state,now,home)
         return
     end
     local full,partial=S5ForestPolicy.RearmGarrison(player,state)
-    if full>=S5ForestPolicy.AttackBatch then
+    if full>=quota then
         state.RearmReserve,state.RearmDefense=nil,nil
         state.RearmSpawnUntil,state.RearmSpawnLeft=nil,nil
         return
@@ -767,7 +782,7 @@ function S5ForestPolicy.RearmTick(player,state,now,home)
     if due then
         state.RearmSpawnUntil=now+30
         state.RearmSpawnAt=now
-        state.RearmSpawnLeft=S5ForestPolicy.AttackBatch-full
+        state.RearmSpawnLeft=quota-full
     end
     if not state.RearmSpawnUntil then return end
     if now<state.RearmSpawnUntil then
@@ -775,7 +790,7 @@ function S5ForestPolicy.RearmTick(player,state,now,home)
             state.RearmSpawnAt=now+1
             if S5ForestPolicy.SpawnRearmSquad(player,state,home) then
                 state.RearmSpawnLeft=state.RearmSpawnLeft-1
-                if state.RearmSpawnLeft==0 and full+1>=S5ForestPolicy.AttackBatch then
+                if state.RearmSpawnLeft==0 and full+1>=quota then
                     state.RearmSpawnUntil,state.RearmSpawnLeft=nil,nil
                 elseif state.RearmSpawnLeft==0 then
                     state.RearmSpawnUntil=now
@@ -799,7 +814,7 @@ function S5ForestPolicy.RearmTick(player,state,now,home)
                 table.insert(readyForRefill,row)
             end
         end
-        local needs=S5ForestPolicy.RearmCosts(player,full,readyForRefill)
+        local needs=S5ForestPolicy.RearmCosts(player,full,readyForRefill,quota)
         state.RearmReserve=needs
         for _,name in ipairs(S5ForestPolicy.RearmResources) do
             local balance=S5ForestPolicy.RearmStock(player,name)
@@ -835,7 +850,7 @@ function S5ForestPolicy.PresentFirstAttack(now)
     local player=GUI.GetPlayerID()
     local visible=left>0 and not S5ForestReinforcements.State.Deadline
         and Logic.PlayerGetGameState(player)==1
-        and (S5MartialWorld.IsBot(3) or S5MartialWorld.IsBot(4))
+        and S5ForestPolicy.AnyBot()
     XGUIEng.ShowWidget(widget,visible and 1 or 0)
     if visible then
         local color=left<60 and "@color:255,120,120,255 " or ""
@@ -844,127 +859,20 @@ function S5ForestPolicy.PresentFirstAttack(now)
     end
 end
 
-function S5ForestPolicy.InitArmies(player,state)
-    local army=state.army
-    army.fieldID,army.reserveID,army.fieldReserveID=1,2,3
-    if state.MultiArmyInitialized then return end
-    state.MultiArmyInitialized=true
-    for _,id in ipairs({army.reserveID,army.fieldID,army.fieldReserveID}) do
-        AI.Army_SetAnchor(player,id,army.position.X,army.position.Y,army.baseDefenseRange)
-        AI.Army_SetScatterTolerance(player,id,4)
+function S5ForestPolicy.AnyBot()
+    for _,bot in ipairs(S5ForestAI.Seats) do
+        if S5MartialWorld.IsBot(bot) then return true end
     end
-    state.FieldArmyInitialized=true
+    return false
 end
 
-function S5ForestPolicy.CommandArmy(player,state,now,home)
-    local army=state.army
-    if not army then return end
-    S5ForestPolicy.InitArmies(player,state)
-    local leaders=S5ForestPolicy.PaidLeaders(player,army)
-    local order={Mode="hold",X=army.position.X,Y=army.position.Y,Range=army.baseDefenseRange}
-    local target
-    if state.DefendTown then
-        order={Mode="defend",ID=state.DefendTargetID,Town=state.DefendTown,
-            X=state.DefendX,Y=state.DefendY,Range=3200}
-    elseif now>=S5ForestAI.FirstAttackAt then
-        target=S5ForestReinforcements.Target(player,home)
-    end
-    local field,ready,fieldReady={},{},0
-    if not state.FieldRoster then
-        state.FieldRoster={}
-        for _,id in ipairs(leaders) do
-            local assigned=AI.Entity_GetConnectedArmy(id)
-            if assigned==army.fieldID or assigned==army.fieldReserveID then state.FieldRoster[id]=true end
-        end
-    end
-    local roster={}
-    for _,id in ipairs(leaders) do
-        local assigned=AI.Entity_GetConnectedArmy(id)
-        local complete=false
-        if target then
-            local maximum=Logic.LeaderGetMaxNumberOfSoldiers(id)
-            complete=maximum>0 and Logic.LeaderGetNumberOfSoldiers(id)>=maximum
-        end
-        if state.FieldRoster[id] then
-            if target or order.Mode=="defend" then
-                table.insert(field,id)
-                roster[id]=true
-                if complete then fieldReady=fieldReady+1 end
-            else
-                local destination=AI.Army_GetNumberOfTroops(player,army.id)<8 and army.id or army.reserveID
-                if assigned~=destination then AI.Entity_ConnectLeader(id,destination) end
-            end
-        elseif complete then
-            table.insert(ready,id)
-        end
-    end
-    if target and table.getn(ready)>=S5ForestPolicy.AttackBatch and fieldReady<5 then
-        for _,id in ipairs(field) do
-            local destination=AI.Army_GetNumberOfTroops(player,army.id)<8 and army.id or army.reserveID
-            if AI.Entity_GetConnectedArmy(id)~=destination then AI.Entity_ConnectLeader(id,destination) end
-            roster[id]=nil
-        end
-        field={}
-    end
-    local launched=false
-    if table.getn(field)==0 and table.getn(ready)>=S5ForestPolicy.AttackBatch then
-        for index=1,S5ForestPolicy.AttackBatch do
-            local id=ready[index]
-            local destination=index<=5 and army.fieldID or army.fieldReserveID
-            if AI.Army_GetNumberOfTroops(player,destination)<8 then AI.Entity_ConnectLeader(id,destination) end
-            roster[id]=true
-            table.insert(field,id)
-        end
-        launched=true
-        state.LastRegularAttack=now
-        state.RearmReserve,state.RearmDefense=nil,nil
-        state.RearmSpawnUntil,state.RearmSpawnLeft=nil,nil
-    end
-    state.FieldRoster=roster
-    if target and table.getn(field)>0 then
-        order={Mode="attack",ID=target.ID,Town=target.Player,X=target.X,Y=target.Y,Range=3000}
-    end
-    local previous=state.ArmyOrder
-    local changed=not previous or previous.Mode~=order.Mode or previous.ID~=order.ID
-        or previous.Town~=order.Town or (previous.X-order.X)^2+(previous.Y-order.Y)^2>=900^2
-    local wasAttacking=army.Attack
-    army.Attack=order.Mode=="attack"
-    army.AttackAllowed=army.Attack
-    army.AttackPos=army.Attack and {X=order.X,Y=order.Y} or nil
-    army.offensiveAIControllerState=army.Attack and 2 or (order.Mode=="defend" and 1 or 0)
-    if changed then
-        state.ArmyOrder=order
-        local garrison=army.Attack and army.position or order
-        local range=army.Attack and army.baseDefenseRange or order.Range
-        for _,id in ipairs({army.id,army.reserveID}) do
-            if order.Mode=="defend" then AI.Army_BeAlwaysAggressive(player,id) end
-            AI.Army_SetAnchor(player,id,garrison.X,garrison.Y,range)
-        end
-        for _,id in ipairs({army.fieldID,army.fieldReserveID}) do
-            if order.Mode~="hold" then AI.Army_BeAlwaysAggressive(player,id) end
-            AI.Army_SetAnchor(player,id,order.X,order.Y,order.Range)
-        end
-    end
-    if order.Mode=="hold" and not (changed and (wasAttacking or previous and previous.Mode~="hold")) then return end
-    if not changed and not launched and now<(state.NextArmyOrder or 0) then return end
-    state.NextArmyOrder=now+8
-    local ordered={}
-    local troops=army.Attack and field or leaders
-    local slots=S5FormationOrders.Plan(troops,order.X,order.Y)
-    for _,id in ipairs(troops) do
-        local x,y=Logic.GetEntityPosition(id)
-        local moving=Logic.IsEntityMoving(id)
-        if changed or not state.OrderedLeaders or not state.OrderedLeaders[id]
-            or ((moving==false or moving==0) and (x-order.X)^2+(y-order.Y)^2>order.Range^2) then
-            S5FormationOrders.AttackMove(id,slots,order.X,order.Y)
-        end
-        ordered[id]=true
-    end
-    state.OrderedLeaders=ordered
-end
+S5ForestPolicy.InitArmies=S5ForestFront.InitArmies
+S5ForestPolicy.CommandArmy=S5ForestFront.CommandArmy
 
 function S5ForestPolicy.ClearSite(player,x,y)
     if not S5ForestPolicy.InCell(player,x,y) then return false end
+    local gate=S5ForestFront.Entrance(player)
+    if (x-gate.X)^2+(y-gate.Y)^2<1900^2 then return false end
     for owner=1,8 do
         local ids={Logic.GetPlayerEntitiesInArea(owner,0,x,y,1350,24)}
         for i=2,(ids[1] or 0)+1 do
@@ -1130,9 +1038,14 @@ end
 function S5ForestPolicyDeathmatch()
     S5ForestPolicy.Outcome(Logic.GetTime())
 end
-S5ForestPolicy.Direction={[3]={0.5,-0.8660254038},[4]={-0.5,-0.8660254038}}
+S5ForestPolicy.Direction=S5ForestFront.Direction
 S5ForestPolicy.Sites={[3]={{50815,21896},{47097,21136},{51774,23836},{46219,17857},{47237,23295},{50997,14381},{54635,16481},{55433,21098},{45019,19936},{47499,14440},{49535,25314},{45158,22095},{54672,24816},{56392,23038},{45297,24253},{50039,12441},{56794,16341},{43540,17696},{53237,12902},{55315,14102},{57592,20959},{47076,25973},{43080,20895},{46540,12500},{43219,23053},{53172,27414},{52278,10963},{57350,24977},{41601,18655},{57474,13963},{59531,20000},{42962,13898}},[4]={{28735,15459},{27797,22236},{30894,15598},{24819,21877},{29737,23195},{27535,13381},{32854,21395},{23597,14961},{26019,23955},{31895,23334},{33272,14918},{27958,24914},{23860,23816},{34772,17516},{28494,11441},{23737,12802},{25815,11602},{30937,25273},{32592,12540},{21439,14822},{34794,22353},{25880,26114},{20040,18400},{35431,15057},{27819,27073},{23721,25975},{21578,12663},{34750,12679},{21782,25016},{29452,9502},{25954,9443},{19462,22198}}}
 S5ForestPolicy.TowerSites={[3]={{47237,23295},{45297,24253},{47076,25973},{45158,22095},{49535,25314},{47097,21136},{43219,23053},{45019,19936},{43080,20895},{50815,21896},{51774,23836},{46219,17857},{43540,17696},{53172,27414},{41601,18655},{54672,24816},{55433,21098},{47499,14440},{56392,23038},{57350,24977},{50997,14381},{42962,13898},{54635,16481},{57592,20959},{46540,12500},{50039,12441},{56794,16341},{53237,12902},{55315,14102},{59531,20000},{52278,10963},{57474,13963}},[4]={{29737,23195},{30937,25273},{31895,23334},{27958,24914},{27797,22236},{27819,27073},{32854,21395},{26019,23955},{25880,26114},{34794,22353},{24819,21877},{23860,23816},{23721,25975},{34772,17516},{21782,25016},{30894,15598},{28735,15459},{33272,14918},{35431,15057},{19462,22198},{27535,13381},{23597,14961},{20040,18400},{32592,12540},{34750,12679},{21439,14822},{28494,11441},{23737,12802},{25815,11602},{21578,12663},{29452,9502},{25954,9443}}}
+
+for _,bot in ipairs({5,6}) do
+    S5ForestPolicy.Sites[bot]=S5ForestFront.RotateSites(S5ForestPolicy.Sites[3],3,bot)
+    S5ForestPolicy.TowerSites[bot]=S5ForestFront.RotateSites(S5ForestPolicy.TowerSites[3],3,bot)
+end
 
 -- Keep the stock wood refresh and reserve it for affordable native construction.
 function S5ForestPolicy.ReserveConstructionWood(player,state,now)
@@ -1204,12 +1117,12 @@ function S5ForestPolicy.CanPayMilitaryResearch(player,state,costs)
     if not state.LastRegularAttack then return true end
     local home,fill=0,0
     for _,id in ipairs(S5ForestPolicy.PaidLeaders(player,state.army)) do
-        if not state.FieldRoster[id] then
+        if not (state.FieldRoster and state.FieldRoster[id]) then
             home=home+1
             fill=fill+math.max(0,Logic.LeaderGetMaxNumberOfSoldiers(id)-Logic.LeaderGetNumberOfSoldiers(id))
         end
     end
-    local missing=math.max(0,S5ForestPolicy.AttackBatch-home)
+    local missing=math.max(0,S5ForestFront.HomeQuota(state,Logic.GetTime())-home)
     local reserve=math.min(1400,missing*120+fill*25)
     local gold=Logic.GetPlayersGlobalResource(player,ResourceType.Gold)+Logic.GetPlayersGlobalResource(player,ResourceType.GoldRaw)
     return (costs[ResourceType.Gold] or 0)==0 or gold-(costs[ResourceType.Gold] or 0)>=reserve
@@ -1317,8 +1230,9 @@ function S5ForestPolicy.FillHomeSquads(player,state,now)
     if (XNetwork and XNetwork.Manager_IsGameRunning()==1) or now<(state.NextSquadFill or 0) then return end
     state.NextSquadFill=now+8
     if state.RearmReserve then
+        local quota=S5ForestFront.HomeQuota(state,now)
         local full,partial=S5ForestPolicy.RearmGarrison(player,state)
-        for index=1,math.min(3,S5ForestPolicy.AttackBatch-full,table.getn(partial)) do
+        for index=1,math.min(3,quota-full,table.getn(partial)) do
             GUI.BuySoldier(partial[index].ID)
         end
         return

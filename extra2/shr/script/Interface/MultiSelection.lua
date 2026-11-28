@@ -16,10 +16,6 @@ GUIAction_UpdateMultiSelectionContainer()
 		XGUIEng.ShowWidget(gvGUI_WidgetID.MultiSelectionButtons[i],1)
 		XGUIEng.SetBaseWidgetUserVariable(gvGUI_WidgetID.MultiSelectionButtons[i], 0,SelectedEntities[i])
 	end
-	-- Re-show the common bulk action after the stock reset hides every child.
-	if type(S5PaladinRefillAll)=="table" and type(S5PaladinRefillAll.UpdateVisibility)=="function" then
-		S5PaladinRefillAll.UpdateVisibility()
-	end
 end
 
 
