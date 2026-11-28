@@ -1,0 +1,218 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+ <MapProps classname="EGL::CMapProps" classid="0x33ca7b88">
+  <NumberOfPlayer>8</NumberOfPlayer>
+ </MapProps>
+ <Entities>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_Headquarters3</Type>
+   <Position>
+    <X>2.660000e+004</X>
+    <Y>2.320000e+004</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaCitadel</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_VillageCenter3</Type>
+   <Position>
+    <X>2.420000e+004</X>
+    <Y>2.540000e+004</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaTown</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_Barracks2</Type>
+   <Position>
+    <X>2.660000e+004</X>
+    <Y>2.740000e+004</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaBarracks</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_Blacksmith3</Type>
+   <Position>
+    <X>28500</X>
+    <Y>24200</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaForge</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_Monastery1</Type>
+   <Position>
+    <X>28500</X>
+    <Y>26800</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaChurch</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_Farm3</Type>
+   <Position>
+    <X>23800</X>
+    <Y>21800</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaFarm</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_Residence3</Type>
+   <Position>
+    <X>26000</X>
+    <Y>20800</Y>
+   </Position>
+   <Orientation>2.700000e+002</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaResidence</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_Farm3</Type>
+   <Position>
+    <X>23800</X>
+    <Y>23800</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaFarm2</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PB_Residence3</Type>
+   <Position>
+    <X>28200</X>
+    <Y>20800</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaResidence2</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PU_Hero1c</Type>
+   <Position>
+    <X>26200</X>
+    <Y>24600</Y>
+   </Position>
+   <Orientation>1.002324e+002</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>Dario</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PU_Serf</Type>
+   <Position>
+    <X>1.710924e+004</X>
+    <Y>2.275639e+004</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaSerf1</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PU_Serf</Type>
+   <Position>
+    <X>1.726520e+004</X>
+    <Y>2.272431e+004</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaSerf2</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PU_Serf</Type>
+   <Position>
+    <X>2.333988e+004</X>
+    <Y>1.827462e+004</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaSerf3</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  <Entity classname="EGL::CGLEEntityCreator" classid="0x0753286d">
+   <Type>PU_Serf</Type>
+   <Position>
+    <X>2.331891e+004</X>
+    <Y>1.785913e+004</Y>
+   </Position>
+   <Orientation>0.000000e+000</Orientation>
+   <Flags>0</Flags>
+   <PlayerID>1</PlayerID>
+   <Health>-1</Health>
+   <Name>ArenaSerf4</Name>
+   <ScriptCommandLine />
+   <AmbientSoundType />
+   <Scale>1.000000e+000</Scale>
+  </Entity>
+  </Entities>
+</root>

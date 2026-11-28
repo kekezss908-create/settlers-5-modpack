@@ -1,0 +1,21 @@
+<root>
+	<TecCategoryType>TC_Technologies</TecCategoryType>
+	<TimeToResearch>0.5</TimeToResearch>
+	<ResourceCosts>
+		<Clay>100</Clay>
+	</ResourceCosts>
+
+	<Conditions>	
+		<RequiredEntityConditions>1</RequiredEntityConditions>		
+		
+		  <EntityCondition>
+			  <EntityType>PB_Monastery2</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>
+		<EntityCondition>
+			  <EntityType>PB_Monastery3</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>
+		
+	</Conditions>
+</root>

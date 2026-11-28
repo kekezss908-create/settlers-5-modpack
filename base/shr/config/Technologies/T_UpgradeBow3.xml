@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+	<TecCategoryType>TC_Technologies</TecCategoryType>
+	<TimeToResearch>50</TimeToResearch>
+	<ResourceCosts>
+		  <Gold>600</Gold>
+		  <Iron>400</Iron>
+		  <Clay />		
+		  <Wood />
+		  <Stone />				
+		  <Sulfur />
+	</ResourceCosts>
+	<UseForStatisticsFlag>true</UseForStatisticsFlag>
+
+	<Conditions>	
+		  <TecCondition>
+			  <TecType>T_UpgradeBow2</TecType>
+			  <TecCategoryType />
+		</TecCondition>
+	
+		<EntityCondition>
+				  <EntityType>PB_Archery2</EntityType>
+				  <Amount>1</Amount>
+			</EntityCondition>		
+		<TecCondition><TecType>T_S5CitadelTierReached</TecType></TecCondition><RequiredTecConditions>2</RequiredTecConditions></Conditions>
+
+</root>

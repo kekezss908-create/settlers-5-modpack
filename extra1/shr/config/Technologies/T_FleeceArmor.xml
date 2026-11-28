@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?><root>
+	<TecCategoryType>TC_Technologies</TecCategoryType>
+	<TimeToResearch>7.5</TimeToResearch>
+	<ResourceCosts>
+		  <Gold>100</Gold>
+		  <Clay/>
+		  <Wood/>
+		  <Stone/>		
+		  <Iron>50</Iron>
+		  <Sulfur/>
+	</ResourceCosts>
+	<AutomaticResearch>false</AutomaticResearch>
+	<UseForStatisticsFlag>true</UseForStatisticsFlag>
+	
+	<ArmorModifier>
+		<Value>2</Value>
+		<Operation>+</Operation>
+	</ArmorModifier>
+
+	<Conditions>	
+		  <RequiredEntityConditions>1</RequiredEntityConditions>
+	 	
+		  <EntityCondition>
+			  <EntityType>PB_GunsmithWorkshop1</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+		
+		  <EntityCondition>
+			  <EntityType>PB_GunsmithWorkshop2</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+		
+	</Conditions>
+</root>

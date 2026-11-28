@@ -1,0 +1,48 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?><root>
+	<TecCategoryType>TC_Technologies</TecCategoryType>
+	<TimeToResearch>10</TimeToResearch>
+	<ResourceCosts>
+		  <Gold>50</Gold>
+		  <Clay/>
+		  <Wood>200</Wood>
+		  <Stone/>		
+		  <Iron/>
+		  <Sulfur/>
+	</ResourceCosts>
+	<AutomaticResearch>false</AutomaticResearch>
+	<UseForStatisticsFlag>true</UseForStatisticsFlag>
+	
+	<DamageModifier>
+		<Value>2</Value>
+		<Operation>+</Operation>
+	</DamageModifier>
+
+	<Conditions><RequiredEntityConditions>1</RequiredEntityConditions>	
+		 
+		
+		  <EntityCondition>
+			  <EntityType>PB_Sawmill2</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	<EntityCondition>
+			  <EntityType>PB_S5Prod_Sawmill_1</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	<EntityCondition>
+			  <EntityType>PB_S5Prod_Sawmill_2</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	<EntityCondition>
+			  <EntityType>PB_S5Prod_Sawmill_3</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	<EntityCondition>
+			  <EntityType>PB_S5Prod_Sawmill_4</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	<EntityCondition>
+			  <EntityType>PB_S5Prod_Sawmill_5</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	</Conditions>
+</root>

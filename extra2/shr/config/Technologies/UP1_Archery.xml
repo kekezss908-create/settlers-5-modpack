@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+	<TecCategoryType>TC_BuildingUpgrades</TecCategoryType>
+	<TimeToResearch>1.5</TimeToResearch>
+	<ResourceCosts>
+		<Clay>100</Clay>
+	</ResourceCosts>
+
+	<Conditions>
+		<TecCondition>
+			<TecType>GT_GearWheel</TecType>
+			<TecCategoryType />
+		</TecCondition>		
+	</Conditions>
+</root>

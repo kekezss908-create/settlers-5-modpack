@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<root>
+	<TecCategoryType>TC_Inventions</TecCategoryType>
+	<TimeToResearch>15</TimeToResearch>
+	<ResourceCosts>
+		  <Gold>300</Gold>
+		  <Stone></Stone>
+		  <Clay/>
+		  <Wood>0</Wood>
+		  <Iron>300</Iron>
+		  <Sulfur/>
+	</ResourceCosts>
+	<AutomaticResearch>false</AutomaticResearch>
+	<UseForStatisticsFlag>true</UseForStatisticsFlag>
+	<Conditions>
+		 <TecCondition>
+			  <TecType>GT_Mathematics</TecType>			
+		</TecCondition>		
+		<RequiredEntityConditions>1</RequiredEntityConditions>		
+		<EntityCondition>
+			  <EntityType>PB_Headquarters2</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>
+		<EntityCondition>
+			  <EntityType>PB_Headquarters3</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>
+	<EntityCondition><EntityType>PB_S5Bastion4</EntityType><Amount>1</Amount></EntityCondition></Conditions>
+</root>

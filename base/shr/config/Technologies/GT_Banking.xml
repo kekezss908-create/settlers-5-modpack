@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?><root>
+	<TecCategoryType>TC_Trading</TecCategoryType>
+	<TimeToResearch>30</TimeToResearch>
+	<ResourceCosts>
+		  <Gold>500</Gold>
+		  <Clay/>
+		  <Wood/>
+		  <Stone/>		
+		  <Iron/>
+		  <Sulfur/>
+	</ResourceCosts>
+	<AutomaticResearch>false</AutomaticResearch>
+	<UseForStatisticsFlag>true</UseForStatisticsFlag>
+	<Conditions>
+		  <TecCondition>
+			  <TecType>GT_Trading</TecType>			
+		</TecCondition>		
+		  <RequiredEntityConditions>1</RequiredEntityConditions>		
+		  <EntityCondition>
+			  <EntityType>PB_Headquarters2</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>
+		  <EntityCondition>
+			  <EntityType>PB_Headquarters3</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>
+	<EntityCondition><EntityType>PB_S5Bastion4</EntityType><Amount>1</Amount></EntityCondition></Conditions>
+</root>

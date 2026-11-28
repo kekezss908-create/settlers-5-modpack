@@ -1,0 +1,14 @@
+<root>
+	<TecCategoryType>TC_Building</TecCategoryType>
+	<TimeToResearch>1.5</TimeToResearch>
+	<ResourceCosts>
+		<Clay>100</Clay>
+	</ResourceCosts>
+	<Conditions>
+		
+		<TecCondition>
+			<TecType>T_ChangeWeather</TecType>
+			<TecCategoryType></TecCategoryType>
+		</TecCondition>		
+	</Conditions>
+</root>

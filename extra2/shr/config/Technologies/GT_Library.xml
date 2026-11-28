@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+	<TecCategoryType>TC_Administration</TecCategoryType>
+	<TimeToResearch>40</TimeToResearch>
+	<ResourceCosts>
+		  <Gold>500</Gold>
+		  <Clay />		
+		  <Wood>300</Wood>
+		  <Stone />		
+		  <Iron>0</Iron>
+		  <Sulfur />
+	</ResourceCosts>
+	<AutomaticResearch>false</AutomaticResearch>
+	<UseForStatisticsFlag>true</UseForStatisticsFlag>
+	<Conditions>
+		  <TecCondition>
+			  <TecType>GT_Printing</TecType>			
+		</TecCondition>	
+		
+		  <EntityCondition>
+			  <EntityType>PB_Headquarters3</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	<RequiredEntityConditions>1</RequiredEntityConditions><EntityCondition>
+			  <EntityType>PB_S5Bastion4</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	</Conditions>
+</root>

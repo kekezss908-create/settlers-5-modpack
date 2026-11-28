@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?><root>
+	<TecCategoryType>TC_Construction</TecCategoryType>
+	<TimeToResearch>40</TimeToResearch>
+	<ResourceCosts>
+		  <Gold>0</Gold>
+		  <Stone>600</Stone>
+		  <Clay/>
+		  <Wood/>
+		  <Iron>500</Iron>
+		  <Sulfur/>
+	</ResourceCosts>
+	<ArmorModifier>
+		  <Value>5</Value>
+		  <Operation>+</Operation>
+	</ArmorModifier>
+	<AutomaticResearch>false</AutomaticResearch>
+	<UseForStatisticsFlag>true</UseForStatisticsFlag>
+	<Conditions>
+		  <TecCondition>
+			  <TecType>GT_ChainBlock</TecType>			
+		</TecCondition>	
+		
+		  <EntityCondition>
+			  <EntityType>PB_Headquarters3</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	<RequiredEntityConditions>1</RequiredEntityConditions><EntityCondition>
+			  <EntityType>PB_S5Bastion4</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+	</Conditions>
+</root>

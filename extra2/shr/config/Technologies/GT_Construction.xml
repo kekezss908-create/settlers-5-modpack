@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+	<TecCategoryType>TC_Construction</TecCategoryType>
+	<TimeToResearch>10</TimeToResearch>
+	<ResourceCosts>
+		  <Gold>0</Gold>
+		  <Stone />
+		  <Clay>150</Clay>
+		  <Wood>200</Wood>
+		  <Iron />
+		  <Sulfur />
+	</ResourceCosts>		
+    <AutomaticResearch>false</AutomaticResearch>
+	<Conditions>
+	</Conditions>	
+	<UseForStatisticsFlag>true</UseForStatisticsFlag>
+</root>

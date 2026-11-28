@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+	<TecCategoryType>TC_Technologies</TecCategoryType>
+	<TimeToResearch>20</TimeToResearch>
+	<ResourceCosts>
+		<Gold>100</Gold>
+		  <Clay />
+		  <Wood />
+		  <Stone />		
+		  <Iron>0</Iron>
+		  <Sulfur>100</Sulfur>
+	</ResourceCosts>
+
+	<Conditions>	
+		<TecCondition>
+			  <TecType>T_ScoutFindResources</TecType>			
+		</TecCondition>	
+		
+		  <EntityCondition>
+			  <EntityType>PB_Tavern2</EntityType>
+			  <Amount>1</Amount>
+		</EntityCondition>	
+		
+	</Conditions>
+</root>

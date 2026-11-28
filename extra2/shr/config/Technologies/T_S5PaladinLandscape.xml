@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <TecCategoryType>TC_Technologies</TecCategoryType>
+  <TimeToResearch>15</TimeToResearch>
+  <ResourceCosts><Gold>1000</Gold></ResourceCosts>
+  <UseForStatisticsFlag>true</UseForStatisticsFlag>
+  <Conditions><RequiredEntityConditions>1</RequiredEntityConditions><EntityCondition><EntityType>PB_Headquarters3</EntityType><Amount>1</Amount></EntityCondition><EntityCondition><EntityType>PB_S5Bastion4</EntityType><Amount>1</Amount></EntityCondition></Conditions>
+</root>

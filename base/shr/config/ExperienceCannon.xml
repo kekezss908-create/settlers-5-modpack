@@ -1,0 +1,33 @@
+<root>
+	<Table>Cannon</Table>
+	
+	<Level>		
+		<DamageBonus>0</DamageBonus>	
+	</Level>
+	<Level>		
+		<DamageBonus>0</DamageBonus>	
+	
+		<AutoAttackRange>300</AutoAttackRange>
+		<MaxRange>300</MaxRange>
+	</Level>
+	<Level>		
+		<DamageBonus>0</DamageBonus>	
+	
+		<AutoAttackRange>300</AutoAttackRange>
+		<MaxRange>300</MaxRange>
+	</Level>
+	<Level>		
+		<DamageBonus>0</DamageBonus>	
+	
+		<AutoAttackRange>300</AutoAttackRange>
+		<MaxRange>300</MaxRange>
+	</Level>
+	<Level>		
+		<DamageBonus>0</DamageBonus>	
+	
+		<AutoAttackRange>300</AutoAttackRange>
+		<MaxRange>300</MaxRange>
+	</Level>
+	
+	
+</root>

@@ -1,0 +1,609 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<root>
+	<!-- zero means endless lifetime-->
+	<LifeTime>0</LifeTime>
+	<Filter>
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_SIMPLE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>4</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>0.2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>80</Priority>
+			</Data>
+		</EventDataMapElement>
+		
+		<EventDataMapElement>
+			<!-- This event type is allowed-->
+			<Event>
+				<EventType>FEEDBACK_EVENT_ENTITY_HURT</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>5</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>1</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>99</Priority>
+				<!--Ignore Events for time-->
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_ENTITY_HURT</EventType>
+						<!-- -1 means, all of this type-->
+						<!-- <= -2 means same as input parameter..warning use only with events that has same parameter value-->
+						<Parameter1>-1</Parameter1>
+						<Parameter2>-1</Parameter2>
+						<Parameter3>5</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>120</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>
+		<EventDataMapElement>
+			<!-- This event type is allowed-->
+			<Event>
+				<EventType>FEEDBACK_EVENT_ENTITY_HURT</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>1</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>100</Priority>
+				<!--Ignore Events for time-->
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_ENTITY_HURT</EventType>
+						<!-- -1 means, all of this type-->
+						<!-- <= -2 means same as input parameter..warning use only with events that has same parameter value-->
+						<Parameter1>-1</Parameter1>
+						<Parameter2>-1</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>40</Time>
+				</Ignore>
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_ENTITY_HURT</EventType>
+						<!-- -1 means, all of this type-->
+						<!-- <= -2 means same as input parameter..warning use only with events that has same parameter value-->
+						<Parameter1>-1</Parameter1>
+						<!-- Ignore hurt events with same entity ID for X seconds-->
+						<Parameter2>-2</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>90</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>
+
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_SETTLER_JOINED_SETTLEMENT</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>5</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>150</Priority>
+			</Data>
+		</EventDataMapElement>
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>4</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>5</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>150</Priority>
+				<!--Ignore Events for time-->
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>2</Parameter1>
+						<Parameter2>-2</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>30</Time>
+				</Ignore>
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>3</Parameter1>
+						<Parameter2>-2</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>30</Time>
+				</Ignore>
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>4</Parameter1>
+						<Parameter2>-2</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>30</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>
+
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_PAYDAY</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>10</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>150</Priority>
+			</Data>
+		</EventDataMapElement>		
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_QUEST_CHANGED</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>3</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>150</Priority>
+			</Data>
+		</EventDataMapElement>		
+
+		<EventDataMapElement>
+			<!-- This event type is allowed-->
+			<Event>
+				<EventType>FEEDBACK_EVENT_RESOURCE_RUNNING_OUT</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>5</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>155</Priority>
+			</Data>
+		</EventDataMapElement>
+
+		<EventDataMapElement>
+			<!-- This event type is allowed-->
+			<Event>
+				<EventType>FEEDBACK_EVENT_TECHNOLOGY_RESEARCHED</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>10</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>160</Priority>
+				<!--Ignore Events for time-->
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_TECHNOLOGY_RESEARCHED</EventType>
+						<!-- -1 means, all of this type-->
+						<!-- <= -2 means same as input parameter..warning use only with events that has same parameter value-->
+						<Parameter1>-1</Parameter1>
+						<Parameter2>-1</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>5</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>		
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_POPULATION_LIMIT_REACHED</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>160</Priority>
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_POPULATION_LIMIT_REACHED</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>-1</Parameter1>
+						<Parameter2>-1</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>2</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>		
+
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>3</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>5</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>180</Priority>
+				<!--Ignore Events for time-->
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>3</Parameter1>
+						<Parameter2>-2</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>30</Time>
+				</Ignore>
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>2</Parameter1>
+						<Parameter2>-2</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>30</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>
+		<EventDataMapElement>
+			<!-- This event type is allowed-->
+			<Event>
+				<EventType>FEEDBACK_EVENT_SEND_RESOURCES</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>3</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>180</Priority>
+			</Data>
+		</EventDataMapElement>		
+		<EventDataMapElement>
+			<!-- This event type is allowed-->
+			<Event>
+				<EventType>FEEDBACK_EVENT_GOT_RESOURCES</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>3</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>180</Priority>
+			</Data>
+		</EventDataMapElement>	
+		
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_MINE_RESOURCE_GONE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>0.2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>190</Priority>
+			</Data>
+		</EventDataMapElement>
+		
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>2</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>5</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>200</Priority>
+				<!--Ignore Events for time-->
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_SETTLER_GRIEVANCE</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>2</Parameter1>
+						<Parameter2>-2</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>30</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_BUILDING_UPGRADE_FINISHED</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>10</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>200</Priority>
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_BUILDING_UPGRADE_FINISHED</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>-1</Parameter1>
+						<Parameter2>-1</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>10</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>	
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_NOT_ENOUGH_RESOURCES</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>0.2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>200</Priority>
+			</Data>
+		</EventDataMapElement>
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_HQ_2_POSSIBLE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>10</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>200</Priority>
+			</Data>
+		</EventDataMapElement>		
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_HQ_3_POSSIBLE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>10</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>200</Priority>
+			</Data>
+		</EventDataMapElement>
+				
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_MARKET_TRANSACTION_COMPLETE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>5</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>280</Priority>
+			</Data>
+		</EventDataMapElement>
+		
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_WEATHER_CHANGED</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>5</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>290</Priority>
+			</Data>
+		</EventDataMapElement>
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_WEATHER_FORECAST</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>5</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>290</Priority>
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_WEATHER_FORECAST</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>-1</Parameter1>
+						<Parameter2>-1</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>20</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>
+
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_NO_MONEY</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>0.2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>300</Priority>
+				<!--Ignore Events for time-->
+				<Ignore>
+					<Event>
+						<!--Empty type means ignore own event-->
+						<EventType>FEEDBACK_EVENT_NO_MONEY</EventType>
+						<!-- negative value means, all of this type-->
+						<Parameter1>-1</Parameter1>
+						<Parameter2>-1</Parameter2>
+						<Parameter3>-1</Parameter3>
+					</Event>
+					<!--Ignore this event for given time from now-->
+					<Time>2</Time>
+				</Ignore>
+			</Data>
+		</EventDataMapElement>		
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_LEADER_COMMAND</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>0.2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>300</Priority>
+			</Data>
+		</EventDataMapElement>
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_HERO_ABILITY</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>0.2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>300</Priority>
+			</Data>
+		</EventDataMapElement>
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_LEADER_CHANGE_FORMATION</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>0.2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>301</Priority>
+			</Data>
+		</EventDataMapElement>	
+		<EventDataMapElement>
+			<Event>
+				<EventType>FEEDBACK_EVENT_SIMPLE</EventType>
+				<!-- negative value means, all of this type-->
+				<Parameter1>-1</Parameter1>
+				<Parameter2>-1</Parameter2>
+				<Parameter3>-1</Parameter3>
+			</Event>
+			<Data>
+				<!--Time this event is hold in to be played memory-->
+				<LifeTime>0.2</LifeTime>
+				<!--Priority of sound, lower priority is better-->
+				<Priority>301</Priority>
+			</Data>
+		</EventDataMapElement>
+	</Filter>
+</root>

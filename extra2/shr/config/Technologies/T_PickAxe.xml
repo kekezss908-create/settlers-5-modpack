@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+	<TecCategoryType>TC_Technologies</TecCategoryType>
+	<TimeToResearch>15</TimeToResearch>
+	<ResourceCosts>
+		<Clay>800</Clay>
+	</ResourceCosts>
+
+	<Conditions>	
+		
+	</Conditions>
+</root>

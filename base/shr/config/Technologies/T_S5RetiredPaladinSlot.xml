@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+ <TecCategoryType>TC_Technologies</TecCategoryType>
+ <TimeToResearch>0</TimeToResearch>
+ <ResourceCosts />
+ <UseForStatisticsFlag>false</UseForStatisticsFlag>
+ <Conditions><TecCondition><TecType>T_S5RetiredPaladinSlot</TecType><TecCategoryType /></TecCondition></Conditions>
+</root>
