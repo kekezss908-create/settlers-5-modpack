@@ -1,5 +1,7 @@
 # Сборка модов Settlers 5
 
+**[Скачать полную сборку 1.3 (ZIP, 1,60 ГиБ)](https://github.com/kekezss908-create/settlers-5-modpack/releases/download/v1.3/Settlers5-Modpack-1.3.zip)**
+
 Сборка 1.3 предназначена **только для Steam-версии The Settlers — Heritage of Kings History Edition** и **только для дополнения «Легенды»**.
 
 В сборке есть карта «Лесные жители (БОЙНЯ)», паладины и Бастион IV, глобальные улучшения производства, автонаём, очередь строек через Shift и выделение до 50 объектов. [Подробный патчноут](PATCHNOTES.txt).
